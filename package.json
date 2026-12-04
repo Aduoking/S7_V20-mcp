@@ -1,0 +1,23 @@
+{
+  "name": "@local/dsh-tia-mcp-plugin",
+  "version": "2.8.0",
+  "private": true,
+  "type": "module",
+  "description": "TIA Portal V20 bridge as a platform plugin: the Openness MCP engine (TiaMcpServer.exe v2.7.11, server-side read-only) as an MCP client, plus the tia-bridge skill card and tia-status / tia-ensure tools with self-healing and prewarm.",
+  "exports": {
+    ".": "./index.js",
+    "./tools": "./tools.js"
+  },
+  "files": [
+    "index.js",
+    "tools.js",
+    "cordis.patch.yml",
+    "assets",
+    "runtime/v20"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

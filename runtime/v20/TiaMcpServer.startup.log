@@ -1,0 +1,29 @@
+=== 2026-12-04T10:04:53.9759482+08:00 PID=30088 ===
+BaseDir: C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\.\
+Exe: C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\.\TiaMcpServer.exe
+Args: doctor --json
+Logging defaulted to stderr (--logging 1). Pass --logging 0 to silence, 2 for Debug output, 3 for EventLog.
+TIA major version (auto-detected): 20
+TIA Portal will launch headless (WithoutUserInterface) for faster startup; pass --with-ui to show the GUI.
+=== 2026-12-04T10:08:37.8386339+08:00 PID=34632 ===
+BaseDir: C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\
+Exe: C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe
+Args: --read-only
+Logging defaulted to stderr (--logging 1). Pass --logging 0 to silence, 2 for Debug output, 3 for EventLog.
+TIA major version (auto-detected): 20
+TIA Portal will launch headless (WithoutUserInterface) for faster startup; pass --with-ui to show the GUI.
+Initializing TIA Openness API for V20
+TIA Openness API initialized
+Checking Windows group membership: Siemens TIA Openness
+Siemens TIA Openness group membership: True
+=== 2026-12-04T10:08:39.0844589+08:00 PID=23948 ===
+BaseDir: C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\
+Exe: C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe
+Args: --read-only
+Logging defaulted to stderr (--logging 1). Pass --logging 0 to silence, 2 for Debug output, 3 for EventLog.
+TIA major version (auto-detected): 20
+TIA Portal will launch headless (WithoutUserInterface) for faster startup; pass --with-ui to show the GUI.
+Initializing TIA Openness API for V20
+TIA Openness API initialized
+Checking Windows group membership: Siemens TIA Openness
+Siemens TIA Openness group membership: True
