@@ -54,3 +54,9 @@ node scripts/fetch-engine.mjs   # zip 12,220,225 B
 ## 与旧版（v2.7.8-5，V16）的差别
 
 旧版走 V16 引擎自编译 + 宿主侧写守卫状态文件，引擎 exe 从未编译出来、从未跑通。V20 版换官方交付引擎 + 服务端只读，全链路已验证。旧 V16 历史在 `C:\Users\Admin\dsh-tia-mcp-plugin` 的 git 记录里（checkpoint commit）。
+
+## 从这台电脑推 GitHub（2026-12-04 实测已通）
+
+- 本仓库已配好 `core.sshCommand`（.git/config）：钥匙 = `C:\Users\Admin\Documents\deepseek-harness\default-workspace\分拣机器人小脑\ssh-keys\id_ed25519`（GitHub 账号 Aduoking 的 XX_1，指纹 EQmb…），直接 `git push` 即可，无需任何参数。
+- 坑位备忘：本机 HTTPS(443/TLS) 全死（schannel SEC_E_NO_CREDENTIALS），git/curl/PowerShell 走 https 全挂；`~/.gitconfig` 有 `url.https://github.com/.insteadof = git@github.com:` 重写——远程地址必须用 `ssh://` 完整形式；环境里的 ssh 是 Windows 版（只认 `C:\` 路径，不认 `/c/`）；Windows ssh 对私钥 ACL 有严格要求（原始钥匙满足，复制出来的副本不满足）；线路半断时靠 ServerAlive 心跳防挂死。
+- 完整网络情报见 `C:\Users\Admin\Documents\deepseek-harness\default-workspace\分拣机器人小脑\本地编译环境.md`。
