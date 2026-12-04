@@ -7,7 +7,7 @@
  * 3) 斜杠命令：`/tia`（体检）、`/tia-fix`（预热提速）。
  *
  * MCP 通道由 cordis.patch.yml 里的 @deepseek-ai/dsh-mcp-client 拉起（runtime\v20\TiaMcpServer.exe，
- * 服务端 --read-only 只读）。本插件不做桥协议：一切以引擎 exe 的 CLI（doctor/describe/prewarm）为准。
+ * 写通道已放开（TIA_MCP_READ_ONLY='0'，写工程走技能卡铁流程）。本插件不做桥协议：一切以引擎 exe 的 CLI（doctor/describe/prewarm）为准。
  *
  * @module @local/dsh-tia-mcp-plugin
  */
@@ -48,7 +48,7 @@ const RESOURCE_BASE = {
 }
 const INVOCATION = { modelInvocable: true, userInvocable: true }
 const DESCRIPTION =
-  'TIA Portal V20 桥接（Openness MCP 引擎 v2.7.11，服务端只读）：快读博图 V20 工程的块清单/梯形图逻辑/PLC 变量/交叉引用，配 tia-status / tia-ensure 自愈工具。涉及 .ap20 工程、mcp__tia-portal__* 工具、DescribeBlockLogic、ExportBlocksAsDocuments、GetPlcTags、读西门子程序慢、FindTools/CallTool 时使用。'
+  'TIA Portal V20 桥接（Openness MCP 引擎 v2.7.11，读写通道）：快读/受控写博图 V20 工程（块清单/梯形图逻辑/PLC 变量/交叉引用；写走铁流程：tia-ensure backup → 写块 → CompileAndDiagnosePlc → SaveProject），配 tia-status / tia-ensure 自愈工具。涉及 .ap20 工程、mcp__tia-portal__* 工具、DescribeBlockLogic、ExportBlocksAsDocuments、GetPlcTags、读西门子程序慢、改西门子程序、FindTools/CallTool 时使用。'
 const WHEN_TO_USE =
   'Use for any task that reads or diagnoses a TIA Portal V20 project (.ap20): listing blocks, reading ladder/SCL logic, PLC tags, cross references, exporting blocks as text, checking whether the tia-portal MCP channel is alive, or warming up the headless instance. Trigger words include 博图, TIA Portal, V20, .ap20, tia-portal, DescribeBlockLogic, GetSoftwareTree, GetPlcTags.'
 

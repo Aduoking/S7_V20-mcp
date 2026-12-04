@@ -1,6 +1,6 @@
-# tia-bridge —— TIA Portal V20 快读通道（Openness MCP 引擎）
+# tia-bridge —— TIA Portal V20 读写通道（Openness MCP 引擎）
 
-本机桥：DSH 的 MCP 客户端直接拉起 V20 引擎 `C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe`（v2.7.11），工具前缀 `mcp__tia-portal__*`，**服务端只读**（`--read-only`，一切写工具含 CallTool 一律拒绝）。
+本机桥：DSH 的 MCP 客户端直接拉起 V20 引擎 `C:\\Users\\Admin\\dsh-tia-mcp-plugin\\runtime\\v20\\TiaMcpServer.exe`（v2.7.11），工具前缀 `mcp__tia-portal__*`，**写通道已放开**（`TIA_MCP_READ_ONLY='0'`；写工程必须走下方铁流程）。
 
 ## 开工前
 
@@ -9,7 +9,7 @@
 ## 读工程的标准姿势（快路径，比解 PEData.plf 快百倍）
 
 1. `Connect` —— 每个会话第一个工具。博图 GUI 开着时会附着到运行中的实例；要隔离就用 `ConnectIsolated`（起全新 headless，绝不碰你开着的工程）。已打开的工程用 `AttachToOpenProject` 附着。
-2. `GetProjectTree` / `GetSoftwareTree`（softwarePath 如 `PLC_1`）—— 块/类型/外部源层级树。导出前必调，块路径形如 `Program blocks/FBs/FB_Motor`。
+2. `GetProjectTree` / `GetSoftwareTree`（softwarePath 如 `JP_NC`）—— 块/类型/外部源层级树。导出前必调，块路径形如 `Program blocks/FB_Motor`。
 3. 按需读：
    - **读梯形图/SCL 逻辑** → `DescribeBlockLogic`（逻辑还原成文本：串联 `·`、并联 `+`、线圈 `( )/(S)/(R)`、MOVE/比较/定时器盒、常量触点标 `⟨常量⟩`）。**读程序先用它，别手解 XML。**
    - **批量导出可读文本** → `ExportBlocksAsDocuments`（V20+ 支持，.s7dcl+.s7res，比 SimaticML XML 好读好 diff）。
@@ -19,6 +19,19 @@
 4. 会话结束 `CloseProject`（如开过）+ `Disconnect`。
 
 注意：导出要求块一致（IsConsistent=false 先 `Compile`）；**在线状态导出会被拒，先 GoOffline**。
+
+## 写工程：铁流程（跳步就是裸奔）
+
+1. **备份**：`tia-ensure action=backup` —— 时间戳拷贝 .ap20 到工程同目录 `tia-backup\\`。必做。
+2. **写块**（按安全度排序）：
+   - `WritePlcSclSourceFile` —— SCL 落成 .scl 源文件，在博图里「外部源文件 → 生成块」人工确认后生成（最安全）；中文注释需 UTF-8 带 BOM 或纯 ASCII。
+   - `ImportFromDocuments` —— .s7dcl/.s7res 导入块（V20+，中文安全，带 BOM）。
+   - `PlcBuildAndImport` —— JSON 建块；**必须 dryRun=true 先验证**，过审再 dryRun=false 落地。
+   - `ImportBlock` —— SimaticML XML；**别手写梯形图 XML**（UId 记账易翻车），只用于博图自己导出的 XML。
+3. **编译体检**：`CompileAndDiagnosePlc`（softwarePath 如 `JP_NC`）—— 逐条读诊断，错误清零才许下一步。
+4. **保存**：`SaveProject`。
+5. **人工复核**：博图 GUI 里看块是否一致；**下载到 CPU 一律人工在博图里做**，桥不做在线下载。
+6. **收工回锁**（长期不写时）：cordis.patch.yml 里 `TIA_MCP_READ_ONLY` 改回 `'1'` 并加回 `args: ['--read-only']`，bundle 关开一次或重启 dsh 生效。
 
 ## 工具只见 48 个？用 FindTools/CallTool
 
@@ -32,16 +45,11 @@
 ## CLI 兜底（MCP 通道断时）
 
 ```powershell
-& 'C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe' doctor --json
-& 'C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe' describe '<工程.ap20>' --plc '<PLC名>'
-& 'C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe' prewarm      # 停: prewarm --stop
+& 'C:\\Users\\Admin\\dsh-tia-mcp-plugin\\runtime\\v20\\TiaMcpServer.exe' doctor --json
+& 'C:\\Users\\Admin\\dsh-tia-mcp-plugin\\runtime\\v20\\TiaMcpServer.exe' describe '<工程.ap20>' --plc '<PLC名>'
+& 'C:\\Users\\Admin\\dsh-tia-mcp-plugin\\runtime\\v20\\TiaMcpServer.exe' prewarm      # 停: prewarm --stop
 ```
 退出码 0/1/2 = 成功/有失败步骤/错误；`--json` 出机器可读。
-
-## 只读模式与写开关
-
-- 现状：服务端 `--read-only`（cordis.patch.yml 里 `args: ['--read-only']` + `TIA_MCP_READ_ONLY: '1'`）——想写坏工程都写不了。
-- 要写工程：改 cordis.patch.yml 两处为 '0'/删掉 args，重启 dsh；**写之前必跑 `tia-ensure action=backup`**（时间戳拷贝 .ap20 到工程同目录 tia-backup\\）。
 
 ## 相关工具（本插件提供）
 

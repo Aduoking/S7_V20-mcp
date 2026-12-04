@@ -1,18 +1,17 @@
-# dsh-tia-mcp-plugin v2.8.0 —— TIA Portal V20（Openness MCP v2.7.11 引擎）
-# 两条：① MCP 客户端拉起 V20 引擎（服务端 --read-only 只读 = 最强写保护，盖住一切写工具含 CallTool）
+# dsh-tia-mcp-plugin v2.8.1 —— TIA Portal V20（Openness MCP v2.7.11 引擎，写通道已放开）
+# 两条：① MCP 客户端拉起 V20 引擎（TIA_MCP_READ_ONLY='0' = 写工具可用；改回 '1' 即整体回锁只读）
 #        ② 宿主插件 tia-bridge（技能卡 + tia-status / tia-ensure 自愈工具）
-# 要放开写工程：把 TIA_MCP_READ_ONLY 改成 '0'，重启 dsh。写之前先用 tia-ensure action=backup 备份工程。
+# 写纪律（铁流程）：tia-ensure backup 备份 → 写块 → CompileAndDiagnosePlc 体检 → SaveProject 保存。
+# 回锁只读：TIA_MCP_READ_ONLY 改回 '1' + 加回 args: ['--read-only']，bundle 关开一次或重启 dsh。
 - insert:
     - id: mcp-tia-portal
       name: '@deepseek-ai/dsh-mcp-client'
       config:
         transport: stdio
         serverName: tia-portal
-        command: 'C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe'
-        args:
-          - '--read-only'
+        command: 'C:\\Users\\Admin\\dsh-tia-mcp-plugin\\runtime\\v20\\TiaMcpServer.exe'
         env:
-          TIA_MCP_READ_ONLY: '1'
+          TIA_MCP_READ_ONLY: '0'
         toolCallTimeoutMs: 600000
         failOnStartupError: false
         reconnect:
@@ -26,7 +25,7 @@
       name: './index.js'
       config:
         enabled: true
-        engineExe: 'C:\Users\Admin\dsh-tia-mcp-plugin\runtime\v20\TiaMcpServer.exe'
-        tiaPortalLocation: 'D:\V20\Portal V20'
-        projectPath: 'C:\Users\Admin\Desktop\出差临时文件夹\顺丰分道机\顺丰分道机.ap20'
+        engineExe: 'C:\\Users\\Admin\\dsh-tia-mcp-plugin\\runtime\\v20\\TiaMcpServer.exe'
+        tiaPortalLocation: 'D:\\V20\\Portal V20'
+        projectPath: 'E:\\项目\\日本海晨分拣机\\12.4\\ZF1515_2PN-V90_NC26Gird_20261204.ap20'
         timeoutMs: 120000
